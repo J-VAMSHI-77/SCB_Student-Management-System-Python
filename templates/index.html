@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Management System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div><span class="eyebrow">ACADEMIC RECORDS</span><h1>Student Management</h1></div>
+    <span class="pill">Python · Flask · SQLite</span>
+  </header>
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="notice {{ category }}">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    <section class="panel">
+      <div class="section-heading"><div><span class="eyebrow">NEW RECORD</span><h2>Add a student</h2></div></div>
+      <form class="student-form" action="{{ url_for('add_student') }}" method="post">
+        <label>Full name<input name="name" placeholder="e.g. Vamshi Kumar" required></label>
+        <label>Roll number<input name="roll_no" placeholder="e.g. 25CS001" required></label>
+        <label>Course / Branch<input name="course" placeholder="e.g. CSE" required></label>
+        <label>Marks (0–100)<input name="marks" type="number" min="0" max="100" step="0.01" placeholder="85" required></label>
+        <button type="submit">+ Add student</button>
+      </form>
+    </section>
+    <section class="panel">
+      <div class="section-heading">
+        <div><span class="eyebrow">DATABASE</span><h2>Student records <span class="count">{{ students|length }}</span></h2></div>
+        <form class="search" method="get"><input name="q" value="{{ search }}" placeholder="Search name or roll no."><button>Search</button></form>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Name</th><th>Roll number</th><th>Course</th><th>Marks</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for student in students %}
+          <tr><td>{{ student.name }}</td><td>{{ student.roll_no }}</td><td>{{ student.course }}</td><td>{{ "%.2f"|format(student.marks) }}</td>
+          <td><form method="post" action="{{ url_for('delete_student', student_id=student.id) }}" onsubmit="return confirm('Delete this student?')"><button class="delete">Delete</button></form></td></tr>
+        {% else %}
+          <tr><td colspan="5" class="empty">No records yet. Add your first student above.</td></tr>
+        {% endfor %}
+        </tbody></table>
+      </div>
+    </section>
+    <footer>Mini project demo · Student records are stored locally in SQLite.</footer>
+  </main>
+</body>
+</html>
